@@ -12,22 +12,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download and resize product photos
         run: |
-          mkdir -p mama/img/raw
+          mkdir -p mama/raw
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
           while read -r name url; do
             [ -z "$name" ] && continue
-            if curl -fsSL -A "$UA" -o "mama/img/raw/$name" "$url"; then
-              convert "mama/img/raw/$name" -background white -alpha remove -alpha off -resize '640x640>' -quality 84 "mama/img/$name.jpg" && echo "ok $name" || echo "convert-fail $name"
+            if curl -fsSL -A "$UA" -o "mama/raw/$name" "$url"; then
+              echo "ok $name $(file -b mama/raw/$name)"
             else
               echo "download-fail $name"
             fi
           done < mama/images.txt
-          rm -rf mama/img/raw
-          ls -la mama/img
+          ls -la mama/raw
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add mama/img
+          git add mama/raw
           git diff --cached --quiet || git commit -m "mama: product photos"
           git push

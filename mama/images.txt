@@ -8,3 +8,4 @@ caltrate https://static.chemistwarehouse.com.au/ams/media/pi/139923/3DF_800.jpg
 caltrate2 https://static.chemistwarehouse.com.au/ams/media/pi/139923/2DF_800.jpg
 now https://www.nowfoods.com/sites/default/files/2026-07/3134_v12.png
 nowthumb https://www.nowfoods.com/sites/default/files/styles/cloudzoom_thumbnail/public/2026-07/3134_v12.png?itok=h3ZAvHkA
+# v2
