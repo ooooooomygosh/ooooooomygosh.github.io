@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>妈妈的吃药表</title>
+<meta name="description" content="妈妈每天吃的保健品，什么时候吃、吃几粒，一看就懂">
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="吃药表">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/icon-192.png">
+<style>
+/*
+VOICE: 温柔、清楚、像女儿/儿子写在药盒上的话；字大，一屏只说一件事
+IDEA: 一个分四格的药盒：早饭后、午饭后、晚饭后、睡前，每格里摆着真实的瓶子
+PICTURE: 顶部“现在该吃”大卡片，就是药盒打开的那一格，瓶子照片、粒数、一个大按钮
+COLOUR and TYPE: 白底，翡翠绿 #00a86b 主色，浅粉 #ffd6e0 点缀，近黑文字；系统中文字体（国内不加载外部字体），数字特大
+LAYOUT: 绿色头部（问候+进度环）→ 现在该吃 → 一天四格 → 七天记录 → 认识瓶子 → 给家人的说明
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8f6,#06140e);--paper:light-dark(#ffffff,#0c2018);--ink:light-dark(#0b1a13,#eef7f2);--soft:light-dark(#56685f,#a3bdb0);
+--line:light-dark(#dde9e3,#1c3a2d);--green:#00a86b;--green2:light-dark(#008a58,#2fd497);--tint:light-dark(#e4f6ee,#0f3122);--pink:light-dark(#ffd6e0,#4b2330);--pinkink:light-dark(#8a2440,#ffc2d1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+
+/* header */
+.top{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 0 74px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-60px;top:-40px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.09)}
+.toprow{display:flex;align-items:center;gap:18px}
+.hello{flex:1}
+.hello h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:800;letter-spacing:.5px}
+.hello p{margin:6px 0 0;font-size:18px;opacity:.92}
+.ring{flex:none;width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;line-height:1}
+.ring b small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:rgba(255,255,255,.25)}.ring .fgc{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+
+/* now card */
+.now{margin-top:-52px;position:relative;background:var(--paper);border-radius:26px;box-shadow:0 12px 34px rgba(0,60,35,.14);overflow:hidden}
+.nowhead{display:flex;align-items:center;gap:14px;padding:18px 20px 10px}
+.nowhead .ico{width:52px;height:52px;flex:none}
+.nowhead .lbl{font-size:15px;color:var(--pinkink);font-weight:700;background:var(--pink);display:inline-block;padding:2px 10px;border-radius:20px}
+.nowhead h2{margin:4px 0 0;font-size:32px;line-height:1.1}
+.nowhead p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.nowlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:8px 20px 18px}
+.pill{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:10px 10px 12px;text-align:center;cursor:pointer;position:relative;transition:transform .15s}
+.pill:active{transform:scale(.97)}
+.pill img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff}
+.pill .nm{font-size:20px;font-weight:800;margin-top:6px;line-height:1.25}
+.pill .ct{font-size:30px;font-weight:900;color:var(--green2);line-height:1.15}
+.pill .ct small{font-size:17px;color:var(--ink);font-weight:700}
+.pill .tick{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);background:var(--paper);display:grid;place-items:center}
+.pill.on{border-color:var(--green);background:var(--tint)}
+.pill.on .tick{background:var(--green);border-color:var(--green)}
+.pill.on img{opacity:.55}
+.tick svg{width:22px;height:22px;opacity:0}.on .tick svg{opacity:1}
+.allbtn{display:block;width:calc(100% - 40px);margin:0 20px 20px;min-height:58px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:21px;font-weight:800;cursor:pointer}
+.allbtn.done{background:var(--tint);color:var(--green2)}
+.nowdone{padding:6px 20px 22px;font-size:19px}
+
+/* day */
+h3{font-size:24px;margin:34px 0 12px;line-height:1.2}
+.slot{background:var(--paper);border-radius:22px;margin-bottom:14px;overflow:hidden;border:2px solid transparent}
+.slot.cur{border-color:var(--green)}
+.sh{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.sh .ico{width:40px;height:40px;flex:none}
+.sh b{font-size:24px}
+.sh span{color:var(--soft);font-size:16px;display:block;line-height:1.3}
+.sh .st{margin-left:auto;flex:none;font-size:15px;font-weight:700;color:var(--green2);white-space:nowrap}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) auto 44px;gap:12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.row img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:12px}
+.row .nm{font-size:20px;font-weight:800;line-height:1.25}
+.row .en{font-size:14px;color:var(--soft);line-height:1.35}
+.row .ct{font-size:26px;font-weight:900;color:var(--green2);white-space:nowrap}
+.row .ct small{font-size:16px;color:var(--ink)}
+.row .tick{position:static;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center}
+.row.on{background:var(--tint)}.row.on .tick{background:var(--green);border-color:var(--green)}
+.row.on .nm{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--green)}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:var(--paper);border-radius:22px;padding:16px 12px}
+.day{text-align:center;font-size:15px;color:var(--soft)}
+.dot{width:38px;height:38px;margin:6px auto 0;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--ink)}
+.dot.full{background:var(--green);border-color:var(--green);color:#fff}
+.dot.part{border-color:var(--line);background:radial-gradient(var(--paper) 56%,transparent 57%),conic-gradient(var(--green) var(--p),var(--line) 0)}
+.day.today{color:var(--ink);font-weight:800}
+.weeknote{font-size:15px;color:var(--soft);margin:8px 4px 0}
+
+/* bottles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--paper);border:0;border-radius:20px;padding:12px;text-align:left;cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:14px}
+.card .nm{font-size:19px;font-weight:800;margin-top:8px;line-height:1.25}
+.card .when{font-size:15px;color:var(--soft)}
+.card.paused img{filter:grayscale(.6);opacity:.7}
+.card .badge{display:inline-block;font-size:13px;font-weight:700;background:var(--pink);color:var(--pinkink);padding:1px 8px;border-radius:12px;margin-top:4px}
+
+/* sheet */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mask.open{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet .grab{width:48px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet .hd{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.sheet img{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:16px}
+.sheet h4{margin:0;font-size:26px;line-height:1.2}
+.sheet .en{color:var(--soft);font-size:15px}
+.sheet dl{margin:16px 0 0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 10px;font-size:17px}
+.sheet dt{color:var(--soft)}.sheet dd{margin:0}
+.close{display:block;width:100%;min-height:54px;margin-top:20px;border:0;border-radius:14px;background:var(--tint);color:var(--green2);font-size:19px;font-weight:800;cursor:pointer}
+
+/* family */
+details{background:var(--paper);border-radius:18px;margin-bottom:10px;padding:2px 18px}
+summary{font-size:19px;font-weight:800;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--green2);font-weight:400}
+details[open] summary::after{content:"−"}
+details p,details li{font-size:16px}
+details ul{padding-left:1.2em;margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 10px}
+th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+.hi{color:#d6336c;font-weight:800}
+.ok{color:var(--green2);font-weight:800}
+.foot{font-size:14px;color:var(--soft);padding:22px 4px calc(40px + env(safe-area-inset-bottom))}
+.foot button{border:2px solid var(--line);background:none;border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;cursor:pointer;margin-top:10px}
+@media(max-width:420px){.row{grid-template-columns:64px minmax(0,1fr) auto 40px;gap:10px;padding:10px 12px}.row img{width:64px;height:64px}.row .nm{font-size:19px}.nowlist{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 14px 16px;gap:10px}.allbtn{width:calc(100% - 28px);margin:0 14px 16px}.nowhead{padding:16px 14px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap toprow">
+  <div class="hello"><h1 id="hi">妈妈，您好</h1><p id="date"></p></div>
+  <div class="ring" aria-label="今天的进度"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fgc" id="arc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><b id="ringtxt">0/9<small>今天</small></b></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="now" id="now" aria-live="polite"></section>
+
+ <h3>今天一整天</h3>
+ <div id="day"></div>
+
+ <h3>最近七天</h3>
+ <div class="week" id="week"></div>
+ <p class="weeknote">绿色实心是全部吃完，半圈是吃了一部分。</p>
+
+ <h3>认识这些瓶子</h3>
+ <div class="grid" id="bottles"></div>
+
+ <h3>给家人看的说明</h3>
+ <details><summary>为什么这样安排</summary>
+  <ul>
+   <li><b>膝盖</b>：睡前 NOW UC-II 1 粒，加上氨糖早晚各 1 片随餐，用量都按瓶上说明。钙尔奇关节片和 NOW 是同一种成分，先只吃 NOW。</li>
+   <li><b>血脂</b>：鱼油按标签上“维持血脂”的用量，每天 2 粒随午饭吃。辅酶Q10 标签写每天 1 粒。</li>
+   <li><b>钙</b>：Swisse 钙+D 每片约 333 毫克钙，每天 2 片，分午饭、晚饭吃更好吸收。</li>
+   <li><b>护肝片</b>：每天 2 片随晚饭。主要作用是帮助消化、缓解胀气，剂量不足以降血脂。</li>
+   <li><b>卵磷脂</b>先停：降胆固醇的证据很少，按标签要一天 5 大粒，作用又和护肝片重复。</li>
+   <li><b>B族</b>早饭后吃，晚上吃有人会睡不好；吃了尿发黄是正常的。片数以瓶上中文说明为准。</li>
+  </ul>
+ </details>
+ <details><summary>10 月 29 日化验结果</summary>
+  <table>
+   <tr><th>项目</th><th class="r">结果</th><th class="r">参考范围</th></tr>
+   <tr><td>血糖</td><td class="r ok">5.26</td><td class="r">3.90–6.10</td></tr>
+   <tr><td>甘油三酯</td><td class="r hi">1.93 ↑</td><td class="r">0–1.71</td></tr>
+   <tr><td>总胆固醇</td><td class="r hi">6.17 ↑</td><td class="r">3.60–5.20</td></tr>
+   <tr><td>低密度（坏）胆固醇</td><td class="r hi">3.43 ↑</td><td class="r">1.70–3.40</td></tr>
+   <tr><td>高密度（好）胆固醇</td><td class="r ok">1.75</td><td class="r">0.83–1.96</td></tr>
+  </table>
+  <p>单位 mmol/L。三项血脂都在“边缘升高”的范围，血糖正常，好胆固醇不错。保健品代替不了看医生：带上化验单去社区医院问问要不要处理，3–6 个月后复查。下次可以加查肝功能（ALT、AST）。</p>
+ </details>
+ <details><summary>要注意的情况</summary>
+  <ul>
+   <li>在吃<b>阿司匹林、华法林</b>等抗凝药，或者要做手术、拔牙：先告诉医生在吃鱼油、辅酶Q10、氨糖、护肝片。</li>
+   <li>医生开了<b>降脂药</b>：把这些瓶子都拿给医生看。</li>
+   <li>对鸡肉过敏不要吃 NOW UC-II。</li>
+   <li>膝盖肿、发热、走路越来越痛：去骨科看，别只靠保健品。</li>
+  </ul>
+ </details>
+ <details><summary>怎么放到手机桌面</summary>
+  <ul>
+   <li><b>在微信里打开的</b>：点右上角“···”，选“在浏览器打开”，再按下面的方法做。</li>
+   <li><b>安卓手机</b>：用手机自带浏览器打开，点菜单（☰ 或 ···），选“添加到桌面 / 添加到主屏幕”。</li>
+   <li><b>苹果手机</b>：用 Safari 打开，点底部的分享按钮（方框加向上箭头），选“添加到主屏幕”。</li>
+  </ul>
+  <p>桌面上会出现一个绿色胶囊图标“吃药表”，以后点它就能打开。打过的勾只保存在这部手机上。</p>
+ </details>
+
+ <div class="foot">用量都按各瓶标签上的说明整理，不是医嘱，有疑问请问医生或药师。商品图来自各品牌官网，B族维生素为实拍。
+  <br><button type="button" id="reset">清掉今天的打勾</button>
+ </div>
+</main>
+
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="shName"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const P={
+ bvit:{nm:'B族维生素',en:'北京同仁堂 · 中文瓶 · 橙色标签',img:'img/bvit.jpg',dose:'每天 2 片（以瓶上说明为准）',when:'早饭后',why:'补充 B 族维生素，帮助能量代谢',note:'吃后尿发黄是正常的；别晚上吃。'},
+ omega:{nm:'鱼油',en:'BLACKMORES OMEGA TRIPLE',img:'img/omega.jpg',dose:'每天 2 粒，一次吃',when:'午饭时或刚吃完',why:'帮助维持血脂，主要是甘油三酯',note:'要做手术或在吃抗凝药，先告诉医生。'},
+ coq10:{nm:'辅酶Q10',en:'BLACKMORES CoQ10 150mg',img:'img/coq10.jpg',dose:'每天 1 粒',when:'午饭时或刚吃完',why:'维持心脏健康',note:'跟有油的饭一起吃吸收更好。'},
+ joint:{nm:'氨糖',en:'BLACKMORES JOINT FORMULA',img:'img/joint.jpg',dose:'每天 2 次，每次 1 片',when:'午饭、晚饭各 1 片',why:'缓解膝盖酸痛、僵硬',note:'香草味片剂；含钠和大豆成分。'},
+ calcium:{nm:'钙片',en:'Swisse CALCIUM + VITAMIN D',img:'img/calcium.jpg',dose:'每天 2 片，分两次',when:'午饭、晚饭各 1 片',why:'补钙和维生素 D，保护骨头',note:'每片约 333 毫克钙，分开吃更好吸收。'},
+ liver:{nm:'护肝片',en:'Swisse LIVER DETOX',img:'img/liver.jpg',dose:'每天 2 片，一次吃',when:'晚饭时或刚吃完',why:'帮助消化、缓解胀气',note:'含水飞蓟、洋蓟、姜黄。'},
+ now:{nm:'关节胶原 UC-II',en:'NOW UC-II · 紫色盖子',img:'img/now.jpg',dose:'每天 1 粒',when:'睡前，晚饭 2 小时后空腹',why:'保护关节软骨，缓解膝盖不适',note:'对鸡肉过敏不要吃。'},
+ caltrate:{nm:'钙尔奇关节片',en:'Caltrate JOINT HEALTH',img:'img/caltrate.jpg',dose:'先不吃',when:'NOW 吃完后换它：每天 1 片晚饭后',why:'和 NOW UC-II 是同一种成分，同时吃是重复',note:'图是官网盒装，家里的是瓶装，标签一样。',paused:1},
+ lecithin:{nm:'卵磷脂',en:'Swisse LECITHIN · 大绿盖',img:'img/lecithin.jpg',dose:'先停',when:'—',why:'证据少，和护肝片作用重复',note:'标签要求一天 5 粒，负担太重。',paused:1}
+};
+const ICO={
+ am:'<svg viewBox="0 0 48 48"><circle cx="24" cy="30" r="10" fill="#ffb43b"/><path d="M6 36h36" stroke="#ff8f3b" stroke-width="3" stroke-linecap="round"/><g stroke="#ffb43b" stroke-width="3" stroke-linecap="round"><path d="M24 10v5M11 17l3 3M37 17l-3 3"/></g></svg>',
+ noon:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#ffc53d"/><g stroke="#ffc53d" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></g></svg>',
+ pm:'<svg viewBox="0 0 48 48"><circle cx="24" cy="30" r="11" fill="#ff7a59"/><rect x="4" y="30" width="40" height="14" style="fill:var(--paper)"/><path d="M6 31h36" stroke="#e85d4a" stroke-width="3" stroke-linecap="round"/><path d="M12 38h24" stroke="#ffb199" stroke-width="3" stroke-linecap="round"/></svg>',
+ bed:'<svg viewBox="0 0 48 48"><path d="M30 8a16 16 0 1 0 12 25A14 14 0 0 1 30 8z" fill="#7c8cff"/><circle cx="14" cy="12" r="2" fill="#a9b4ff"/><circle cx="38" cy="16" r="1.6" fill="#a9b4ff"/></svg>'
+};
+const S=[
+ {id:'am',t:'早饭后',s:'吃完早饭就吃',from:5,to:10,items:[['b1','bvit',2,'片']]},
+ {id:'noon',t:'午饭后',s:'吃饭时或刚吃完',from:10,to:16,items:[['o1','omega',2,'粒'],['q1','coq10',1,'粒'],['j1','joint',1,'片'],['c1','calcium',1,'片']]},
+ {id:'pm',t:'晚饭后',s:'吃饭时或刚吃完',from:16,to:20,items:[['j2','joint',1,'片'],['c2','calcium',1,'片'],['l1','liver',2,'片']]},
+ {id:'bed',t:'睡前',s:'晚饭 2 小时后，空肚子吃',from:20,to:29,items:[['n1','now',1,'粒']]}
+];
+const ALL=S.flatMap(s=>s.items.map(i=>i[0]));
+const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const $=id=>document.getElementById(id);
+const dkey=d=>'mama-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const load=d=>{try{return JSON.parse(localStorage.getItem(dkey(d))||'{}')}catch(e){return{}}};
+const store=(d,v)=>{try{localStorage.setItem(dkey(d),JSON.stringify(v))}catch(e){}};
+let today=new Date(),done=load(today);
+const WK='日一二三四五六';
+function hourNow(){const h=new Date().getHours();return h<5?h+24:h}
+function curSlot(){const h=hourNow();return S.find(s=>h>=s.from&&h<s.to)||S[0]}
+function greet(){const h=new Date().getHours();return h<5?'妈妈，该睡啦':h<11?'妈妈，早上好':h<13?'妈妈，中午好':h<18?'妈妈，下午好':'妈妈，晚上好'}
+function count(){return ALL.filter(k=>done[k]).length}
+function itemHTML(cls,it){const p=P[it[1]],on=done[it[0]];return cls==='pill'
+ ?'<button type="button" class="pill'+(on?' on':'')+'" data-k="'+it[0]+'" aria-pressed="'+!!on+'"><span class="tick">'+TICK+'</span><img src="'+p.img+'" alt="'+p.nm+'" loading="lazy"><div class="nm">'+p.nm+'</div><div class="ct">'+it[2]+' <small>'+it[3]+'</small></div></button>'
+ :'<button type="button" class="row'+(on?' on':'')+'" data-k="'+it[0]+'" aria-pressed="'+!!on+'"><img src="'+p.img+'" alt="" loading="lazy"><div><div class="nm">'+p.nm+'</div><div class="en">'+p.en+'</div></div><div class="ct">'+it[2]+'<small> '+it[3]+'</small></div><span class="tick">'+TICK+'</span></button>'}
+function render(){
+ const n=new Date();if(dkey(n)!==dkey(today)){today=n;done=load(today)}
+ $('hi').textContent=greet();
+ $('date').textContent=(n.getMonth()+1)+' 月 '+n.getDate()+' 日 · 星期'+WK[n.getDay()];
+ const c=count();$('ringtxt').innerHTML=c+'/'+ALL.length+'<small>'+(c===ALL.length?'全吃完了':'今天')+'</small>';
+ $('arc').style.strokeDashoffset=263.9*(1-c/ALL.length);
+ // now card: current slot; if finished, the next unfinished one
+ let s=curSlot();const allDone=x=>x.items.every(i=>done[i[0]]);
+ if(allDone(s)){const nx=S.slice(S.indexOf(s)+1).find(x=>!allDone(x));if(nx)s=nx}
+ const fin=allDone(s);
+ $('now').innerHTML='<div class="nowhead"><div class="ico">'+ICO[s.id]+'</div><div><span class="lbl">'+(s===curSlot()?'现在该吃':'下一顿')+'</span><h2>'+s.t+'</h2><p>'+s.s+'</p></div></div>'+
+  (c===ALL.length?'<div class="nowdone">今天的保健品全部吃完了，真棒！明天见。</div>':
+  '<div class="nowlist">'+s.items.map(i=>itemHTML('pill',i)).join('')+'</div><button type="button" class="allbtn'+(fin?' done':'')+'" data-slot="'+s.id+'">'+(fin?'✓ 这一顿吃完了':'这一顿全部吃完了')+'</button>');
+ const cs=curSlot();
+ $('day').innerHTML=S.map(x=>{const k=x.items.filter(i=>done[i[0]]).length;return '<section class="slot'+(x===cs?' cur':'')+'"><div class="sh"><div class="ico">'+ICO[x.id]+'</div><div><b>'+x.t+'</b><span>'+x.s+'</span></div><div class="st">'+(k===x.items.length?'✓ 吃完了':k+'/'+x.items.length)+'</div></div>'+x.items.map(i=>itemHTML('row',i)).join('')+'</section>'}).join('');
+ let w='';for(let d=6;d>=0;d--){const dt=new Date(n);dt.setDate(n.getDate()-d);const v=d?load(dt):done;const k=ALL.filter(x=>v[x]).length;const cls=k===ALL.length?'full':k?'part':'';w+='<div class="day'+(d?'':' today')+'">'+(d?'周'+WK[dt.getDay()]:'今天')+'<div class="dot '+cls+'" style="--p:'+Math.round(k/ALL.length*100)+'%">'+(cls==='full'?'✓':dt.getDate())+'</div></div>'}
+ $('week').innerHTML=w;
+}
+function toggle(k){done[k]=!done[k];store(today,done);render()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-k]');if(b){toggle(b.dataset.k);return}
+ const a=e.target.closest('[data-slot]');if(a){const s=S.find(x=>x.id===a.dataset.slot);const all=s.items.every(i=>done[i[0]]);s.items.forEach(i=>done[i[0]]=!all);store(today,done);render();return}
+ const c=e.target.closest('[data-p]');if(c){openSheet(c.dataset.p);return}
+ if(e.target.id==='mask'||e.target.closest('.close'))closeSheet();
+});
+$('bottles').innerHTML=Object.entries(P).map(([k,p])=>'<button type="button" class="card'+(p.paused?' paused':'')+'" data-p="'+k+'"><img src="'+p.img+'" alt="'+p.nm+'"><div class="nm">'+p.nm+'</div><div class="when">'+(p.paused?'':p.when)+'</div>'+(p.paused?'<span class="badge">'+p.dose+'</span>':'')+'</button>').join('');
+let lastFocus=null;
+function openSheet(k){const p=P[k];lastFocus=document.activeElement;
+ $('sheet').innerHTML='<div class="grab"></div><div class="hd"><img src="'+p.img+'" alt=""><div><h4 id="shName">'+p.nm+'</h4><div class="en">瓶上写：'+p.en+'</div></div></div><dl><dt>吃多少</dt><dd><b>'+p.dose+'</b></dd><dt>什么时候</dt><dd>'+p.when+'</dd><dt>管什么</dt><dd>'+p.why+'</dd><dt>注意</dt><dd>'+p.note+'</dd></dl><button type="button" class="close">知道了</button>';
+ $('mask').classList.add('open');$('sheet').querySelector('.close').focus()}
+function closeSheet(){$('mask').classList.remove('open');if(lastFocus)lastFocus.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('reset').addEventListener('click',()=>{done={};store(today,done);render()});
+render();setInterval(render,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
