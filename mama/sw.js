@@ -1,4 +1,4 @@
-const V='mama-v1';
+const V='mama-v3';
 const FILES=['./','index.html','manifest.webmanifest','img/bvit.jpg','img/omega.jpg','img/coq10.jpg','img/joint.jpg','img/calcium.jpg','img/liver.jpg','img/now.jpg','img/caltrate.jpg','img/lecithin.jpg','img/icon-192.png','img/icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
